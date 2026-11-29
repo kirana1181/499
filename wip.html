@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title></title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    <main>
+		<section>
+			<h1 class="title"></h1>
+			<div class="hr-container">
+				<hr class="hr">
+			</div>
+			<h2 class="sub-title"></h2>
+		</section>
+	</main>
+	<footer>
+		<p class="copyright"></p>
+	</footer>
+    <script src="script.js"></script>
+</body>
+</html>
+<style>
+.stars {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100vh;
+	background-image: radial-gradient(ellipse at bottom, #162536 0%, #05060b 100%);
+}
+
+.star {
+	position: absolute;
+	border-radius: 50%;
+}
+
+body {
+	margin: 0;
+	padding: 0;
+	color: #ecf0f1;
+	background-color: #000;
+	font-family: Santa catialina;
+	overflow: hidden;
+}
+
+main {
+	position: absolute;
+	height: 100%;
+	width: 100%;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+
+.title {
+	font-family: monospace;
+	font-size: 5rem;
+	text-align: center;
+	animation: fadeIn 0.5s ease-in 0.2s;
+	margin: 0;
+	padding: 0;
+}
+
+.hr-container {
+	animation: fadeIn 0.5s ease-in 0.2s;
+	display: flex;
+	justify-content: center;
+}
+
+.hr {
+	border: 0;
+	height: 1px;
+	width: 100%;
+	background: #ffffff;
+	margin: 20px 0;
+	display: inline-block;
+	margin: 10px 0px;
+	padding: 0;
+}
+
+.sub-title {
+	font-size: 2rem;
+	text-align: center;
+	animation: fadeIn 0.5s ease-in 0.2s;
+	margin: 0;
+	padding: 0;
+}
+
+.copyright {
+	font-size: .6rem;
+	text-align: center;
+	padding: 20px;
+	animation: fadeIn 0.5s ease-in 0.2s;
+	opacity: 0;
+	animation-fill-mode: forwards;
+}
+
+footer {
+	position: absolute;
+	height: 100%;
+	width: 100%;
+	display: flex;
+	justify-content: center;
+	align-items: end;
+}
+
+@media only screen and (max-width: 300px) {
+	.title {
+		font-size: 1rem;
+	}
+
+	.sub-title {
+		font-size: 0.2rem;
+	}
+
+	.copyright {
+		font-size: .4rem;
+	}
+}
+
+@media only screen and (min-width: 300px) {
+	.title {
+		font-size: 1.5rem;
+	}
+
+	.sub-title {
+		font-size: 0.7rem;
+	}
+
+	.copyright {
+		font-size: .5rem;
+	}
+}
+
+@media only screen and (min-width: 600px) {
+	.title {
+		font-size: 2rem;
+	}
+
+	.sub-title {
+		font-size: 1rem;
+	}
+
+	.copyright {
+		font-size: .6rem;
+	}
+}
+
+@media only screen and (min-width: 768px) {
+	.title {
+		font-size: 5rem;
+	}
+
+	.sub-title {
+		font-size: 1.5rem;
+	}
+
+	.copyright {
+		font-size: 1rem;
+	}
+}
+
+@keyframes fadeIn {
+	from {
+		opacity: 0;
+		transform: translateY(-20px);
+	}
+
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes moveUp {
+	0% {
+		transform: translateY(0);
+	}
+
+	100% {
+		transform: translateY(-100vh);
+	}
+}</style>
+<script> /**
+ * Author: DaniS1448 (https://github.com/DaniS1448)
+ * 
+ * Sets the default values for the construction page and updates the page content
+ * based on the user's location and language.
+ * 
+ * @constant {string} defaultCountry - The default country code.
+ * @constant {string} defaultLanguage - The default language code.
+ * @constant {string} defaultTitle - The default title for the page.
+ * @constant {string} defaultMessage - The default message for the page.
+ * @constant {string} defaultCopyright - The default copyright message.
+ * @constant {number} currentYear - The current year.
+ * @constant {number} numStars - The number of stars to display in the background.
+ * 
+ * @event DOMContentLoaded - Event triggered when the DOM is fully loaded.
+ */
+
+/**
+ * Fetches the user's location and language, and updates the page content accordingly.
+ * If the user's country matches the default country, the default values are used.
+ * Otherwise, the content is translated to the user's language throw Google Translate API.
+ * 
+ * @async
+ * @function getLocationAndSetTexts
+ * @returns {Promise<void>} - A promise that resolves when the content is updated.
+ */
+
+const defaultCountry = "ES"; // US
+const defaultLanguage = "es"; // en
+const defaultMessage = "work in progress! check back soon."; //
+const defaultCopyright = "Todos los derechos reservados"; // All rights reserved
+const currentYear = new Date().getFullYear();
+const numStars = 500;
+
+document.addEventListener("DOMContentLoaded", function () {
+	createStars();
+	getLocationAndSetTexts();
+});
+
+async function getLocationAndSetTexts() {
+	document.querySelector(".title").textContent = window.location.hostname;
+	const subTitle = document.querySelector(".sub-title");
+	const copyright = document.querySelector('.copyright');
+	try {
+		const response = await fetch("https://ipapi.co/json/");
+		const data = await response.json();
+		const country = data.country;
+		const language = data.languages?.split(",")[0] || "en";
+		if (country === defaultCountry) {
+			document.title = defaultTitle;
+			subTitle.textContent = defaultMessage;
+			copyright.textContent = `© ${currentYear} ${window.location.hostname}. ${defaultCopyright}.`;
+		} else {
+			const textsToTranslate = `${defaultMessage}\n${defaultTitle}\n${defaultCopyright}`;
+			const translateResponse = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${defaultLanguage}&tl=${language}&dt=t&q=${encodeURIComponent(textsToTranslate)}`);
+			const translation = await translateResponse.json();
+			subTitle.textContent = translation[0][0][0];
+			document.title = translation[0][1][0];
+			copyright.textContent = `© ${currentYear} ${window.location.hostname}. ${translation[0][2][0]}.`;
+		}
+	} catch (error) {
+		console.error("Error:", error);
+		subTitle.textContent = defaultMessage;
+		document.title = defaultTitle;
+		copyright.textContent = `© ${currentYear} ${window.location.hostname}. ${defaultCopyright}`;
+	}
+}
+
+function createStars(){
+	const starsContainer = document.getElementById('stars');
+
+	for (let i = 0; i < numStars; i++) {
+		const star = document.createElement('div');
+		star.classList.add('star');
+		star.style.top = `${Math.random() * 150}%`;
+		star.style.left = `${Math.random() * 100}%`;
+		const size = Math.random() * 3 + 1;
+		star.style.width = `${size}px`;
+		star.style.height = `${size}px`;
+		star.style.background = '#fff';
+		star.style.animation = `moveUp ${Math.random() * 10 + 80}s linear infinite`;
+		starsContainer.appendChild(star);
+
+		// Reset the position of the star when it reaches the top of the page
+		star.addEventListener('animationiteration', () => {
+			star.style.top = '100%';
+			star.style.left = `${Math.random() * 100}%`;
+		});
+	}
+} </script>
